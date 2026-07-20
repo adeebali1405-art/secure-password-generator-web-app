@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Password Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for the copy icon -->
+
+  <style>
+    :root {
+    --bg-color: #1a1d24;
+    --text-color: #f0f6fc;
+    --primary-color: #2ea44f; /* Green accent */
+    --primary-hover: #2c974b;
+    --container-bg: #24292e;
+    --border-color: #444c56;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    background-color: var(--container-bg);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 450px;
+    border: 1px solid var(--border-color);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.result-container {
+    background-color: #161b22;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border-color);
+    position: relative;
+}
+
+#password-display {
+    background: transparent;
+    border: none;
+    color: var(--text-color);
+    font-size: 1.2rem;
+    width: 85%;
+    outline: none;
+}
+
+#password-display::placeholder {
+    color: #8b949e;
+}
+
+.btn {
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.copy-btn {
+    background-color: transparent;
+    color: #8b949e;
+    font-size: 1.3rem;
+    padding: 8px;
+}
+
+.copy-btn:hover {
+    color: var(--text-color);
+}
+
+.settings {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.setting {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.setting label {
+    font-size: 1rem;
+    color: #c9d1d9;
+}
+
+.setting input[type="checkbox"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    background-color: #161b22;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.setting input[type="checkbox"]:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.setting input[type="checkbox"]:checked::after {
+    content: '\2713'; /* Checkmark character */
+    color: white;
+    font-size: 14px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.length-setting {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.length-control {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#length-slider {
+    flex-grow: 1;
+    height: 6px;
+    -webkit-appearance: none;
+    background: #484f58;
+    border-radius: 5px;
+    outline: none;
+    cursor: pointer;
+}
+
+#length-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#length-slider::-webkit-slider-thumb:hover {
+    background: var(--primary-hover);
+}
+
+#length-value {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--primary-color);
+    width: 30px;
+    text-align: right;
+}
+
+.generate-btn {
+    width: 100%;
+    padding: 15px;
+    background-color: var(--primary-color);
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.generate-btn:hover {
+    background-color: var(--primary-hover);
+}
+  </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Password Generator</h1>
+
+        <div class="result-container">
+            <input type="text" id="password-display" readonly placeholder="Your generated password">
+            <button class="btn copy-btn" id="copy-btn" title="Copy to clipboard">
+                <i class="fa-regular fa-copy"></i>
+            </button>
+        </div>
+
+        <div class="settings">
+            <div class="setting length-setting">
+                <label>Password Length</label>
+                <div class="length-control">
+                    <input type="range" id="length-slider" min="6" max="32" value="12">
+                    <span id="length-value">12</span>
+                </div>
+            </div>
+
+            <div class="setting">
+                <label>Include Uppercase</label>
+                <input type="checkbox" id="uppercase" checked>
+            </div>
+
+            <div class="setting">
+                <label>Include Lowercase</label>
+                <input type="checkbox" id="lowercase" checked>
+            </div>
+
+            <div class="setting">
+                <label>Include Numbers</label>
+                <input type="checkbox" id="numbers" checked>
+            </div>
+
+            <div class="setting">
+                <label>Include Symbols</label>
+                <input type="checkbox" id="symbols" checked>
+            </div>
+        </div>
+
+        <button class="btn generate-btn" id="generate-btn">Generate Password</button>
+    </div>
+
+    <script>
+      // Character sets
+const upperChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const lowerChars = 'abcdefghijklmnopqrstuvwxyz';
+const numberChars = '0123456789';
+const symbolChars = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+// DOM Elements
+const passwordDisplay = document.getElementById('password-display');
+const copyBtn = document.getElementById('copy-btn');
+const lengthSlider = document.getElementById('length-slider');
+const lengthValue = document.getElementById('length-value');
+const uppercaseEl = document.getElementById('uppercase');
+const lowercaseEl = document.getElementById('lowercase');
+const numbersEl = document.getElementById('numbers');
+const symbolsEl = document.getElementById('symbols');
+const generateBtn = document.getElementById('generate-btn');
+
+// Update length display as slider moves
+lengthSlider.addEventListener('input', (e) => {
+    lengthValue.textContent = e.target.value;
+});
+
+// Main function to generate password
+function generatePassword() {
+    let password = '';
+    let allowedChars = '';
+
+    // Check which character sets are selected
+    if (uppercaseEl.checked) allowedChars += upperChars;
+    if (lowercaseEl.checked) allowedChars += lowerChars;
+    if (numbersEl.checked) allowedChars += numberChars;
+    if (symbolsEl.checked) allowedChars += symbolChars;
+
+    // Handle edge case: no options selected
+    if (allowedChars === '') {
+        passwordDisplay.value = 'Select at least one option!';
+        passwordDisplay.style.color = '#da3633'; // Red error color
+        return;
+    } else {
+        passwordDisplay.style.color = ''; // Reset color
+    }
+
+    const length = parseInt(lengthSlider.value);
+
+    // Ensure at least one character from each selected type is included
+    if (uppercaseEl.checked) password += getRandomChar(upperChars);
+    if (lowercaseEl.checked) password += getRandomChar(lowerChars);
+    if (numbersEl.checked) password += getRandomChar(numberChars);
+    if (symbolsEl.checked) password += getRandomChar(symbolChars);
+
+    // Fill the remaining length with random characters from the combined set
+    while (password.length < length) {
+        password += getRandomChar(allowedChars);
+    }
+
+    // Shuffle the characters for true randomness
+    password = shuffleString(password);
+
+    // Display the result
+    passwordDisplay.value = password;
+}
+
+// Helper: Get a random character from a given string
+function getRandomChar(str) {
+    return str[Math.floor(Math.random() * str.length)];
+}
+
+// Helper: Shuffle the characters in a string
+function shuffleString(str) {
+    const arr = str.split('');
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr.join('');
+}
+
+// Function to copy password to clipboard
+async function copyPassword() {
+    const password = passwordDisplay.value;
+
+    // Don't copy if there's no password or an error message
+    if (!password || password === 'Select at least one option!') return;
+
+    try {
+        await navigator.clipboard.writeText(password);
+        
+        // Visual feedback
+        const originalIcon = copyBtn.innerHTML;
+        copyBtn.innerHTML = '<i class="fa-solid fa-check" style="color: #2ea44f;"></i>';
+        copyBtn.title = 'Copied!';
+        
+        setTimeout(() => {
+            copyBtn.innerHTML = originalIcon;
+            copyBtn.title = 'Copy to clipboard';
+        }, 1500);
+
+    } catch (err) {
+        console.error('Failed to copy password: ', err);
+        alert('Failed to copy. Please copy manually.');
+    }
+}
+
+// Event Listeners
+generateBtn.addEventListener('click', generatePassword);
+copyBtn.addEventListener('click', copyPassword);
+
+// Generate an initial password on page load
+generatePassword();
+    </script>
+</body>
+</html>
